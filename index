@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Denní Střípky</title>
+  <meta name="description" content="Rychle zachyť jeden moment práce a vytvoř z něj obsah pro sdílení." />
+  <style>
+    :root{
+      --bg:#ffffff;
+      --card:#f7f7f8;
+      --text:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --accent:#111827;
+      --accent2:#2563eb;
+      --danger:#b91c1c;
+      --shadow: 0 10px 30px rgba(0,0,0,.08);
+      --radius: 18px;
+      --pad: 14px;
+      --max: 680px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .wrap{
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 16px 16px 120px;
+    }
+
+    header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      padding: 6px 2px 14px;
+    }
+
+    .title{
+      line-height:1.1;
+    }
+    .title h1{
+      margin:0;
+      font-size: 20px;
+      letter-spacing: .2px;
+    }
+    .title p{
+      margin:6px 0 0;
+      font-size: 13px;
+      color:var(--muted);
+    }
+
+    .chip{
+      font-size:12px;
+      padding:8px 10px;
+      border:1px solid var(--line);
+      border-radius: 999px;
+      color:var(--muted);
+      white-space:nowrap;
+      user-select:none;
+    }
+
+    .card{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      padding: var(--pad);
+      box-shadow: var(--shadow);
+    }
+
+    .grid{
+      display:grid;
+      gap:12px;
+    }
+
+    label{
+      display:block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+
+    .row{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    input[type="file"]{
+      width:100%;
+      padding: 12px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    textarea{
+      width:100%;
+      min-height: 78px;
+      padding: 12px 12px;
+      border:1px solid var(--line);
+      border-radius: 14px;
+      resize:none;
+      font-size: 15px;
+      line-height:1.35;
+      outline:none;
+      background:#fff;
+    }
+    textarea:focus, input[type="file"]:focus{
+      border-color: rgba(37,99,235,.5);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+
+    .hint{
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .hint span{white-space:nowrap}
+    .count{font-variant-numeric: tabular-nums}
+
+    .preview{
+      display:none;
+      overflow:hidden;
+      border-radius: 16px;
+      border:1px solid var(--line);
+      background:#fff;
+    }
+    .preview img{
+      width:100%;
+      height:auto;
+      display:block;
+    }
+
+    .outputs{
+      display:none;
+      gap:12px;
+    }
+
+    .out{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .out h3{
+      margin:0 0 8px;
+      font-size: 14px;
+      letter-spacing:.2px;
+    }
+    .out p, .out pre{
+      margin:0;
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .tools{
+      display:flex;
+      gap:8px;
+      margin-top:10px;
+      flex-wrap:wrap;
+    }
+    button{
+      border:0;
+      background:transparent;
+      color:inherit;
+      font:inherit;
+    }
+    .btn{
+      padding: 10px 12px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      background:#fff;
+      font-size: 13px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      border-color: transparent;
+      background: var(--accent);
+      color:#fff;
+    }
+    .btn.primary[disabled]{
+      opacity:.55;
+      cursor:not-allowed;
+    }
+    .btn.ghost{
+      background: transparent;
+    }
+    .btn.danger{
+      border-color: rgba(185,28,28,.25);
+      color: var(--danger);
+      background:#fff;
+    }
+
+    .stickyBar{
+      position: fixed;
+      left:0; right:0; bottom:0;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+    }
+    .stickyInner{
+      max-width: var(--max);
+      margin: 0 auto;
+      display:flex;
+      gap: 10px;
+      align-items:center;
+    }
+    .big{
+      flex:1;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing:.2px;
+      box-shadow: 0 10px 22px rgba(0,0,0,.10);
+    }
+
+    .status{
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .dot{
+      width:8px; height:8px;
+      border-radius: 999px;
+      background: #9ca3af;
+    }
+    .dot.ok{background:#16a34a}
+    .dot.busy{
+      background:#f59e0b;
+      animation:pulse 1s infinite ease-in-out;
+    }
+    @keyframes pulse{
+      0%,100%{opacity:.5}
+      50%{opacity:1}
+    }
+
+    .toast{
+      position: fixed;
+      left:50%;
+      transform: translateX(-50%);
+      bottom: 84px;
+      background: rgba(17,24,39,.92);
+      color:#fff;
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+      max-width: calc(var(--max) - 24px);
+      width: fit-content;
+    }
+    .toast.show{
+      opacity:1;
+      transform: translateX(-50%) translateY(-6px);
+    }
+
+    .srOnly{
+      position:absolute !important;
+      width:1px; height:1px;
+      padding:0; margin:-1px;
+      overflow:hidden; clip:rect(0,0,0,0);
+      white-space:nowrap; border:0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Denní Střípky</h1>
+        <p>1 fotka + 1 věta → 3 hotové výstupy pro sdílení</p>
+      </div>
+      <div class="chip" title="Bez API – jen mock AI">Mock AI</div>
+    </header>
+
+    <main class="grid">
+      <section class="card" aria-label="Vstup">
+        <div class="grid">
+          <div>
+            <label for="img">Fotka (vyfoť nebo nahraj)</label>
+            <!-- capture=environment zkusí otevřít fotoaparát na mobilech -->
+            <input id="img" type="file" accept="image/*" capture="environment" />
+          </div>
+
+          <div class="preview" id="preview">
+            <img id="previewImg" alt="Náhled obrázku" />
+          </div>
+
+          <div>
+            <label for="sentence">Jedna věta: co teď děláš?</label>
+            <textarea id="sentence" maxlength="180" placeholder="Např. Dokončuji nabídku pro nového klienta a ladím výstupy v AI."></textarea>
+            <div class="hint">
+              <span>Tip: napiš akci + proč</span>
+              <span class="count"><span id="count">0</span>/180</span>
+            </div>
+          </div>
+
+          <div class="row">
+            <button class="btn danger" id="clearBtn" type="button">Vymazat</button>
+            <button class="btn ghost" id="sampleBtn" type="button">Vložit ukázku</button>
+          </div>
+
+          <div class="status" aria-live="polite">
+            <span class="dot" id="dot"></span>
+            <span id="statusText">Připraveno.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card outputs" id="outputs" aria-label="Výstupy">
+        <div class="out" id="outA">
+          <h3>A) Krátký autentický popisek</h3>
+          <p id="textA"></p>
+          <div class="tools">
+            <button class="btn" type="button" data-copy="textA">Kopírovat</button>
+            <button class="btn" type="button" data-share="textA">Sdílet</button>
+          </div>
+        </div>
+
+        <div class="out" id="outB">
+          <h3>B) LinkedIn post (Show Your Work)</h3>
+          <p id="textB"></p>
+          <div class="tools">
+            <button class="btn" type="button" data-copy="textB">Kopírovat</button>
+            <button class="btn" type="button" data-share="textB">Sdílet</button>
+          </div>
+        </div>
+
+        <div class="out" id="outC">
+          <h3>C) Newsletter střípek</h3>
+          <p id="textC"></p>
+          <div class="tools">
+            <button class="btn" type="button" data-copy="textC">Kopírovat</button>
+            <button class="btn" type="button" data-share="textC">Sdílet</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="stickyBar" role="region" aria-label="Akce">
+    <div class="stickyInner">
+      <button class="btn primary big" id="generateBtn" type="button" disabled>Vytvořit střípek</button>
+      <button class="btn" id="copyAllBtn" type="button" disabled title="Zkopíruje A+B+C najednou">Kopírovat vše</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================
+    // Denní Střípky — vanilla JS
+    // =========================
+
+    const els = {
+      img: document.getElementById('img'),
+      sentence: document.getElementById('sentence'),
+      count: document.getElementById('count'),
+      preview: document.getElementById('preview'),
+      previewImg: document.getElementById('previewImg'),
+      generateBtn: document.getElementById('generateBtn'),
+      copyAllBtn: document.getElementById('copyAllBtn'),
+      clearBtn: document.getElementById('clearBtn'),
+      sampleBtn: document.getElementById('sampleBtn'),
+      outputs: document.getElementById('outputs'),
+      textA: document.getElementById('textA'),
+      textB: document.getElementById('textB'),
+      textC: document.getElementById('textC'),
+      toast: document.getElementById('toast'),
+      dot: document.getElementById('dot'),
+      statusText: document.getElementById('statusText'),
+    };
+
+    let imageDataUrl = null;
+    let busy = false;
+
+    // --- UX helpers ---
+    function setStatus(type, msg){
+      els.statusText.textContent = msg;
+      els.dot.className = 'dot' + (type ? ' ' + type : '');
+    }
+
+    function showToast(msg){
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      window.clearTimeout(showToast._t);
+      showToast._t = window.setTimeout(() => els.toast.classList.remove('show'), 1200);
+    }
+
+    function normalizeSentence(s){
+      s = (s || '').trim();
+      if (!s) return '';
+      // první písmeno velké, tečka na konci (pokud chybí)
+      s = s[0].toUpperCase() + s.slice(1);
+      if (!/[.!?…]$/.test(s)) s += '.';
+      return s;
+    }
+
+    function canGenerate(){
+      const s = (els.sentence.value || '').trim();
+      // Fotka je volitelná, věta povinná (rychlé použití).
+      return s.length >= 6 && !busy;
+    }
+
+    function updateButtons(){
+      els.generateBtn.disabled = !canGenerate();
+      const hasOutputs = els.outputs.style.display === 'grid';
+      els.copyAllBtn.disabled = !hasOutputs;
+    }
+
+    function formatNow(){
+      // stručné datum/čas (lokálně)
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2,'0');
+      const mm = String(d.getMonth()+1).padStart(2,'0');
+      const hh = String(d.getHours()).padStart(2,'0');
+      const mi = String(d.getMinutes()).padStart(2,'0');
+      return `${dd}.${mm}. ${hh}:${mi}`;
+    }
+
+    // --- Mock AI generator (bez API) ---
+    function mockAI({ sentence, hasImage }){
+      // Variace pro „autenticky, show your work“ bez přehánění
+      const openers = [
+        "Dneska malý střípek z praxe:",
+        "Rychlý moment z práce:",
+        "Z denního provozu:",
+        "Střípek z dneška:",
+        "Jeden pracovní moment:",
+      ];
+
+      const whyLines = [
+        "Dělám to tak, aby další krok byl jednoduchý a jasný.",
+        "Mířím na výsledek, který se dá hned použít v praxi.",
+        "Chci, aby to bylo srozumitelné i mimo kontext.",
+        "Snažím se o kvalitu bez zbytečných okolků.",
+        "Chci, aby to šetřilo čas mně i klientovi.",
+      ];
+
+      const microLearnings = [
+        "Malé zjištění: když si sepíšu 1 větu cíle, rozhodování je hned rychlejší.",
+        "Poznámka pro příště: nejdřív si ujasnit publikum, až pak formát.",
+        "Zase se mi potvrdilo: méně kroků = víc hotovo.",
+        "Funguje mi: pojmenovat další akci jedním slovesem.",
+        "Praktický trik: shrnout práci do jedné věty a podle toho škrtat.",
+      ];
+
+      const softCTA = [
+        "Pokud řešíte něco podobného, klidně napište — rád/a porovnám přístup.",
+        "Máte na to svůj postup? Zajímá mě, co vám funguje.",
+        "Co je váš jeden malý krok, který dnes posune věci dopředu?",
+        "Jestli chcete, pošlu jednoduchou šablonu, kterou používám.",
+        "Co vám v tomhle typu práce nejvíc šetří čas?",
+      ];
+
+      // Pseudo-random podle vstupu (deterministické)
+      const seed = Array.from(sentence).reduce((a,c)=>a+c.charCodeAt(0),0) + (hasImage?97:0);
+      const pick = (arr, offset=0) => arr[(seed + offset) % arr.length];
+
+      const s = normalizeSentence(sentence);
+      const opener = pick(openers, 1);
+      const why = pick(whyLines, 2);
+      const learn = pick(microLearnings, 3);
+      const cta = pick(softCTA, 4);
+      const stamp = formatNow();
+
+      const a = `${opener} ${s} ${hasImage ? "📷" : ""}`.replace(/\s+/g,' ').trim();
+
+      // LinkedIn: 3–6 vět, show your work, konkrétně
+      const bLines = [
+        `${opener}`,
+        `${s}`,
+        `${why}`,
+        `${learn}`,
+        `${cta}`,
+      ];
+
+      // 4–5 vět, aby to nebylo dlouhé
+      const b = [
+        bLines[0],
+        "",
+        bLines[1],
+        bLines[2],
+        bLines[3],
+        "",
+        bLines[4],
+      ].join("\n");
+
+      // Newsletter: 2–4 věty, „střípek“ + mini pointa
+      const c = [
+        `Střípek (${stamp}): ${s}`,
+        `${learn}`,
+        `${cta}`
+      ].join("\n");
+
+      return { a, b, c };
+    }
+
+    // --- Events ---
+    els.sentence.addEventListener('input', () => {
+      els.count.textContent = String((els.sentence.value || '').length);
+      updateButtons();
+    });
+
+    els.img.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      imageDataUrl = null;
+
+      if (!file){
+        els.preview.style.display = 'none';
+        updateButtons();
+        return;
+      }
+
+      if (!file.type || !file.type.startsWith('image/')){
+        showToast('Vyber prosím obrázek.');
+        els.img.value = '';
+        els.preview.style.display = 'none';
+        updateButtons();
+        return;
+      }
+
+      // Náhled obrázku (rychle, bez komprese)
+      const reader = new FileReader();
+      reader.onload = () => {
+        imageDataUrl = reader.result;
+        els.previewImg.src = imageDataUrl;
+        els.preview.style.display = 'block';
+        setStatus('ok', 'Obrázek připraven.');
+        updateButtons();
+      };
+      reader.onerror = () => {
+        showToast('Obrázek se nepodařilo načíst.');
+        els.preview.style.display = 'none';
+        setStatus('', 'Připraveno.');
+        updateButtons();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    els.generateBtn.addEventListener('click', async () => {
+      if (!canGenerate()) return;
+
+      busy = true;
+      updateButtons();
+      setStatus('busy', 'Generuji střípek…');
+
+      // Simulace krátké práce AI (bez API)
+      await new Promise(r => setTimeout(r, 450));
+
+      const sentence = (els.sentence.value || '').trim();
+      const hasImage = !!imageDataUrl;
+
+      const out = mockAI({ sentence, hasImage });
+
+      els.textA.textContent = out.a;
+      els.textB.textContent = out.b;
+      els.textC.textContent = out.c;
+
+      els.outputs.style.display = 'grid';
+      els.copyAllBtn.disabled = false;
+
+      busy = false;
+      updateButtons();
+      setStatus('ok', 'Hotovo. Můžeš kopírovat nebo sdílet.');
+
+      // posuň uživatele rovnou na výstupy (mobil-friendly)
+      els.outputs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    els.clearBtn.addEventListener('click', () => {
+      els.img.value = '';
+      els.sentence.value = '';
+      els.count.textContent = '0';
+      imageDataUrl = null;
+      els.preview.style.display = 'none';
+      els.outputs.style.display = 'none';
+      els.copyAllBtn.disabled = true;
+      setStatus('', 'Připraveno.');
+      updateButtons();
+      els.sentence.focus();
+      showToast('Vymazáno.');
+    });
+
+    els.sampleBtn.addEventListener('click', () => {
+      const sample = "Dokončuji návrh landing page a testuji, jak z jedné věty udělat tři formáty obsahu.";
+      els.sentence.value = sample;
+      els.count.textContent = String(sample.length);
+      setStatus('ok', 'Ukázka vložena.');
+      updateButtons();
+      els.sentence.focus();
+    });
+
+    // Copy / Share handlers (delegace)
+    document.addEventListener('click', async (e) => {
+      const copyId = e.target && e.target.getAttribute && e.target.getAttribute('data-copy');
+      const shareId = e.target && e.target.getAttribute && e.target.getAttribute('data-share');
+
+      if (copyId){
+        const el = document.getElementById(copyId);
+        const text = (el && el.textContent) ? el.textContent.trim() : '';
+        if (!text) return;
+
+        try{
+          await navigator.clipboard.writeText(text);
+          showToast('Zkopírováno.');
+        }catch(_){
+          // fallback
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Zkopírováno.');
+        }
+      }
+
+      if (shareId){
+        const el = document.getElementById(shareId);
+        const text = (el && el.textContent) ? el.textContent.trim() : '';
+        if (!text) return;
+
+        if (navigator.share){
+          try{
+            await navigator.share({
+              title: 'Denní Střípek',
+              text
+            });
+          }catch(_){
+            // uživatel zrušil nebo prohlížeč odmítl
+          }
+        }else{
+          showToast('Sdílení není podporované — zkopíruj text.');
+        }
+      }
+    });
+
+    els.copyAllBtn.addEventListener('click', async () => {
+      if (els.outputs.style.display !== 'grid') return;
+      const all =
+        `A) Krátký popisek\n${els.textA.textContent.trim()}\n\n` +
+        `B) LinkedIn post\n${els.textB.textContent.trim()}\n\n` +
+        `C) Newsletter střípek\n${els.textC.textContent.trim()}`;
+
+      try{
+        await navigator.clipboard.writeText(all);
+        showToast('Vše zkopírováno.');
+      }catch(_){
+        showToast('Nepodařilo se kopírovat.');
+      }
+    });
+
+    // Init
+    els.count.textContent = '0';
+    setStatus('', 'Připraveno.');
+    updateButtons();
+    // pohodlné použití: kurzor rovnou do věty
+    setTimeout(() => els.sentence.focus(), 150);
+  </script>
+</body>
+</html>
